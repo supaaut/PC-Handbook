@@ -356,6 +356,20 @@ const TOPICS = [
         { q: 'ทำไมเงินค้ำถึงจ่ายล่าช้า?',
           a: 'เพราะบริษัทเป็น *ระบบเบิกเงินล่วงหน้า* พนักงานที่เบิกอาจมีค่าคอมและเงินเดือนไม่พอหักคืน จึงต้องรอดูเงินออกรอบสุดท้ายก่อน หลังจากนั้นใช้เวลา *35 วัน* ในการตรวจสอบทำเงินค้ำคืน' },
       ] },
+      { type: 'faq', items: [
+        { q: 'เงินเดือนคิดรอบทำงานอย่างไร?',
+          a: 'คิดรอบ *21–20* ของแต่ละเดือน จ่าย *วันที่ 1* ของเดือนถัดไป ใช้รอบเดียวกันทั้ง Big C และ Lotus\'s\n[ดูตารางรอบจ่ายเงินเดือน](#faq-6)' },
+      ] },
+      /* หน้ารอบเงินเดือน (type: 'paycycle') — ทำงาน 21 → 20 เดือนถัดไป → จ่ายวันที่ 1 อีกเดือนถัดไป
+         rule = วันเริ่มรอบ / วันจบรอบ / วันจ่าย (ตารางคำนวณ 12 เดือนให้เอง), cases = กรณีตัวอย่าง (เพิ่ม/ลบได้)
+         ถ้าย้ายหน้านี้ ต้องแก้ลิงก์ #faq-6 ในคำตอบข้อด้านบนด้วย */
+      { type: 'paycycle', step: 'FAQ · 17', title: 'เงินเดือนคิดรอบทำงานอย่างไร',
+        rule: { from: 21, to: 20, payDay: 1 },
+        cases: [
+          { name: 'กรณีทั่วไป', detail: 'ทำงานครบรอบ *21 ม.ค. – 20 ก.พ.*', from: '21/1', to: '20/2', pay: '1/3' },
+          { name: 'กรณีเริ่มงานกลางรอบ', detail: 'เริ่มงาน *14 ส.ค.* ได้เงินช่วง 14–20 ส.ค. ก่อน 1 งวด\nจากนั้นนับรอบ *21–20* ตามปกติ', from: '14/8', to: '20/8', pay: '1/9' },
+        ],
+        note: 'ใช้รอบเดียวกันทั้ง *Big C* และ *Lotus\'s*' },
     ],
   },
 ];
@@ -544,6 +558,13 @@ const TOPICS = [
   .dpCase .chip.red{border-color:var(--red);background:var(--red-soft)} .dpCase .chip.red b{color:var(--red)}
   .dpCase .ar{font-family:var(--mono);font-size:40px;font-weight:700;color:var(--red)}
   /* กล่องหมายเหตุของหน้าเงินค้ำ: พื้นเหลืองนวลให้เด่นกว่ากล่องหมายเหตุหน้าอื่น (เปลี่ยนสีได้ที่ background) */
+  /* ----- หน้ารอบเงินเดือน (ใช้กรอบเดียวกับหน้าเงินค้ำ) ----- */
+  .pcGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pcCell{display:flex;align-items:center;gap:8px;padding:0 14px 0 22px;height:84px;font-size:29px;min-width:0;border-bottom:2px solid var(--faint);white-space:nowrap}
+  .pcCell:nth-child(-n+6){border-right:2px solid var(--faint)}
+  .pcCell:nth-child(6),.pcCell:nth-child(12){border-bottom:0}
+  .pcCell .wk{flex:none;width:226px;font-weight:600} .pcCell .ar{color:var(--muted);font-family:var(--mono)} .pcCell b{color:var(--red);font-weight:700;font-size:36px}
+  .pcCell .ny{font-size:21px;color:var(--muted)}
   .dpNote{box-sizing:border-box;width:960px;border:var(--bw) solid var(--ink);border-radius:var(--r2);background:#F7E2A0;padding:20px 34px}
   .dpNote .lb{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--ink);letter-spacing:2px}
   .dpNote .tx{font-size:38px;line-height:1.4;margin-top:4px}
@@ -943,7 +964,35 @@ function renderDepositPage(page){
   </div>`;
 }
 
-const PAGE_RENDERERS = { deposit: renderDepositPage, warranty: renderWarrantyPage, faq: renderFaqPage, rules: renderRulesPage, links: renderLinksPage, photo: renderPhotoPage, cover: renderCoverPage, highlight: renderHighlightPage, range: renderRangePage,
+// หน้ารอบเงินเดือน: ตาราง 12 เดือน (ทำงานช่วงไหน → เงินเดือนเข้าวันไหน) + กรณีตัวอย่าง + หมายเหตุ
+function renderPayCyclePage(page){
+  const { from, to, payDay } = page.rule;
+  const tableCells = Array.from({length: 12}, (_, i) => { const startMonth = i + 1, endMonth = startMonth % 12 + 1, payMonth = endMonth % 12 + 1;
+    return `<div class="pcCell"><span class="wk">${from} ${TH_MONTHS[startMonth]}–${to} ${TH_MONTHS[endMonth]}</span><span class="ar">→</span>
+      <b>${payDay} ${TH_MONTHS[payMonth]}</b>${payMonth < startMonth ? '<span class="ny">ปีถัดไป</span>' : ''}</div>`; }).join('');
+  const caseRows = (page.cases || []).map(c => `<div class="dpCase">
+      <div class="nm">${formatRichText(c.name)}</div>
+      <div class="dt">${formatRichText(c.detail)}</div>
+      <div class="chips"><span class="chip"><span>ทำงาน</span><b>${formatDateRange(parseDayMonth(c.from), parseDayMonth(c.to))}</b></span><span class="ar">→</span>
+        <span class="chip red"><span>เงินเดือนเข้า</span><b>${formatDayMonth(parseDayMonth(c.pay))}</b></span></div></div>`).join('');
+  const noteBox = page.note ? `<div class="dpNote">
+      <div class="lb">หมายเหตุ</div>
+      <div class="tx">${formatRichText(page.note)}</div></div>` : '';
+  return `
+  <div class="card q" style="top:200px;height:170px;gap:0">
+    <div style="font-family:var(--mono);font-size:40px;font-weight:700;color:var(--red);letter-spacing:4px">${escapeHtml(page.step)}</div>
+    <div style="font-size:62px;font-weight:700;line-height:1.2">${formatRichText(page.title)}</div></div>
+  <div class="abs" style="left:60px;top:395px;width:960px;display:flex;flex-direction:column;gap:22px">
+    <div class="card" style="position:relative">
+      <div class="hd"><div class="id">TABLE</div><div class="ttl" style="font-family:var(--thai);letter-spacing:0;font-weight:700">ทำงานช่วงไหน → เงินเดือนเข้าวันไหน</div></div>
+      <div class="dpGrid pcGrid">${tableCells}</div></div>
+    ${caseRows ? `<div class="card" style="position:relative">
+      <div class="hd"><div class="id">EX</div><div class="ttl" style="font-family:var(--thai);letter-spacing:0;font-weight:700">ตัวอย่าง: เงินเดือนของฉันเข้าวันไหน</div></div>${caseRows}</div>` : ''}
+    ${noteBox}
+  </div>`;
+}
+
+const PAGE_RENDERERS = { paycycle: renderPayCyclePage, deposit: renderDepositPage, warranty: renderWarrantyPage, faq: renderFaqPage, rules: renderRulesPage, links: renderLinksPage, photo: renderPhotoPage, cover: renderCoverPage, highlight: renderHighlightPage, range: renderRangePage,
   cards: renderCardsPage, timeline: renderTimelinePage, table: renderTablePage };
 
 /* ================= หน้าสารบัญ ================= */
