@@ -267,7 +267,8 @@ const TOPICS = [
         pages: [
           { type: 'warranty', step: '3.4', title: 'รับประกันสินค้า & แจ้งซ่อม',
             register: { step: '3.4.1', title: 'ลงทะเบียนรับประกันสินค้า', url: 'https://www.inanothai.com/register/',
-              note: 'สินค้า *ลำโพง* และ *ทีวี* รับประกัน *1 ปี*\nยกเว้นทีวี *50 นิ้วขึ้นไป* รับประกัน *3 ปี*\n(ลูกค้าต้องลงทะเบียนรับประกันด้วย)' },
+              note: 'สินค้า *ลำโพง* และ *ทีวี* รับประกัน *1 ปี*\nทีวี *32 นิ้วขึ้นไป* รับประกัน *หน้าจอ 3 ปี*\n(ดูเงื่อนไขในรูป)\n(ลูกค้าต้อง*ลงทะเบียนออนไลน์*เท่านั้น)',
+              images: ['images/3.4.1-1.jpg'] },
             repair: { step: '3.4.2', title: 'แจ้งซ่อม', lineId: '@inanos_service',
               images: ['images/3.4.2-1.jpg', 'images/3.4.2-2.jpg'],
               menu: ['แจ้งซ่อม', 'สอบถามการใช้งานสินค้า', 'สั่งซื้อรีโมท', 'ลงทะเบียนสินค้า'],
@@ -924,7 +925,9 @@ function renderWarrantyPage(page){
         <div style="display:flex;align-items:center;justify-content:space-between;gap:20px">
           <div class="muted" style="font-family:var(--mono);font-size:24px;word-break:break-all;min-width:0">${escapeHtml(reg.url)}</div>
           <a class="linkBtn" style="font-size:36px;padding:10px 32px;margin:0;flex:none" href="${escapeHtml(reg.url)}" target="_blank" rel="noopener">ลงทะเบียน ↗</a></div>
-        ${reg.note ? `<div class="wrNote">${formatRichText(reg.note)}</div>` : ''}</div></div>
+        ${reg.note || reg.images ? `<div style="display:flex;gap:24px;align-items:flex-start">
+          ${(reg.images || []).map(src => `<div style="flex:none">${thumbnail(src, 250)}</div>`).join('')}
+          ${reg.note ? `<div class="wrNote" style="flex:1;min-width:0">${formatRichText(reg.note)}</div>` : ''}</div>` : ''}</div></div>
     <div class="card" style="position:relative">${sectionHeader(rep.step, rep.title)}
       <div style="display:flex;gap:26px;padding:26px 32px 30px">
         <div style="display:flex;flex-direction:column;gap:18px;flex:none">${(rep.images || []).map((src, i) => thumbnail(src, thumbHeights[i] || 300)).join('')}</div>
