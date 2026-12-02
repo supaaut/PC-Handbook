@@ -143,6 +143,20 @@ const TOPICS = [
             ],
             stamp: ['PAYDAY', 'จ่ายทุกวันที่ 1 ของเดือน'] },
 
+          /* วิธีคิดรายรับ % ค่าคอมมิชชั่น (Big C) — Big C ขั้นต่ำ 80,000 / Lotus's ขั้นต่ำ 100,000
+             ส่วนอื่นเหมือนกันทั้ง 2.1 และ 2.2 ถ้าแก้ให้แก้ทั้ง 2 ที่ */
+          { type: 'table',
+            question: 'วิธีคิดรายรับ', highlightLabel: '%ค่าคอมมิชชั่น', highlight: '',
+            tableTitle: 'ตัวอย่าง ขาย 165,000', tableTag: 'เป้าเปลี่ยนตามเดือน',
+            columns: ['*เป้า 200,000*', '*เป้า 300,000*'],
+            rows: [
+              { name: '*ตัวอย่างถ้าค่าคอมเต็ม 100%*', highlight: true, values: ['*5,000 บาท*', '*5,000 บาท*'] },
+              { name: 'ต่ำกว่า 80,000', sub: 'ไม่ได้ค่าคอม', values: ['ไม่มี', 'ไม่มี'] },
+              { name: '80,000 –\nถึงเป้าหลัก', sub: 'ได้ตามสัดส่วน',
+                values: ['ขาย 165,000\n= 82.5% ของเป้า\n5,000 × 82.5%\n= *4,125 บาท*', 'ขาย 165,000\n= 55% ของเป้า\n5,000 × 55%\n= *2,750 บาท*'] },
+              { name: 'ถึงเป้าหลัก\nขึ้นไป', sub: 'ได้เต็ม 100%', values: ['ขาย 200,000+\n*5,000 บาท*', 'ขาย 300,000+\n*5,000 บาท*'] },
+              { name: '*วิธีคิด*', highlight: true, span: '(ยอดขาย ÷ เป้าหลัก) × ค่าคอมเต็ม\nเช่น (165,000 ÷ 200,000) × 5,000 = *4,125 บาท*' },
+            ] },
           /* เงื่อนไขเป้าพิเศษ (ใช้เหมือนกันทั้ง Big C และ Lotus's — แก้ให้ตรงกันทั้ง 2.1 และ 2.2) */
           { type: 'table',
             question: 'เป้าพิเศษ', highlightLabel: 'ขายเกินเป้าหลัก', highlight: 'ต่อคน',
@@ -216,6 +230,20 @@ const TOPICS = [
             ],
             stamp: ['PAYDAY', 'จ่ายทุกวันที่ 1 ของเดือน'] },
 
+          /* วิธีคิดรายรับ % ค่าคอมมิชชั่น (Lotus's) — Big C ขั้นต่ำ 80,000 / Lotus's ขั้นต่ำ 100,000
+             ส่วนอื่นเหมือนกันทั้ง 2.1 และ 2.2 ถ้าแก้ให้แก้ทั้ง 2 ที่ */
+          { type: 'table',
+            question: 'วิธีคิดรายรับ', highlightLabel: '%ค่าคอมมิชชั่น', highlight: '',
+            tableTitle: 'ตัวอย่าง ขาย 165,000', tableTag: 'เป้าเปลี่ยนตามเดือน',
+            columns: ['*เป้า 200,000*', '*เป้า 300,000*'],
+            rows: [
+              { name: '*ตัวอย่างถ้าค่าคอมเต็ม 100%*', highlight: true, values: ['*5,000 บาท*', '*5,000 บาท*'] },
+              { name: 'ต่ำกว่า 100,000', sub: 'ไม่ได้ค่าคอม', values: ['ไม่มี', 'ไม่มี'] },
+              { name: '100,000 –\nถึงเป้าหลัก', sub: 'ได้ตามสัดส่วน',
+                values: ['ขาย 165,000\n= 82.5% ของเป้า\n5,000 × 82.5%\n= *4,125 บาท*', 'ขาย 165,000\n= 55% ของเป้า\n5,000 × 55%\n= *2,750 บาท*'] },
+              { name: 'ถึงเป้าหลัก\nขึ้นไป', sub: 'ได้เต็ม 100%', values: ['ขาย 200,000+\n*5,000 บาท*', 'ขาย 300,000+\n*5,000 บาท*'] },
+              { name: '*วิธีคิด*', highlight: true, span: '(ยอดขาย ÷ เป้าหลัก) × ค่าคอมเต็ม\nเช่น (165,000 ÷ 200,000) × 5,000 = *4,125 บาท*' },
+            ] },
           /* เงื่อนไขเป้าพิเศษ (ใช้เหมือนกันทั้ง Big C และ Lotus's — แก้ให้ตรงกันทั้ง 2.1 และ 2.2) */
           { type: 'table',
             question: 'เป้าพิเศษ', highlightLabel: 'ขายเกินเป้าหลัก', highlight: 'ต่อคน',
@@ -836,7 +864,7 @@ function renderTablePage(page){
   <div class="card q" data-a="card" data-t="0.1" style="top:230px;height:250px;gap:14px">
     <div class="${isLatinOnly(page.question) ? 'en' : 'en thai'}">${formatRichText(page.question)}</div>
     <div style="font-size:58px;font-weight:700;display:flex;align-items:center;gap:20px">${formatRichText(page.highlightLabel)}
-      <span class="red" style="border:5px solid var(--red);padding:0 22px;background:var(--red-soft)">${formatRichText(page.highlight)}</span></div>
+      ${page.highlight ? `<span class="red" style="border:5px solid var(--red);padding:0 22px;background:var(--red-soft)">${formatRichText(page.highlight)}</span>` : ''}</div>
   </div>
   <div class="card" data-a="card" data-t="0.6" style="left:60px;top:530px;width:960px">
     <div class="hd"><div class="id">SUM</div><div class="ttl" style="font-family:var(--thai);letter-spacing:0">${formatRichText(page.tableTitle)}</div><div class="tag th">${formatRichText(page.tableTag)}</div></div>
